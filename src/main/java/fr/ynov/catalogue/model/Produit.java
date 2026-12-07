@@ -1,6 +1,6 @@
 package fr.ynov.catalogue.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,9 +16,9 @@ public class Produit {
     private Long id;
 
     private String nomProduit;
+    @Column(nullable = false, unique = true)
     private String reference;
     private double prixUnitaire;
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private double prixAchat;
     private int stock;
     private String categorie;

@@ -1,12 +1,18 @@
 package fr.ynov.catalogue.controller;
 
-import fr.ynov.catalogue.model.Produit;
+import fr.ynov.catalogue.dto.PageResponse;
+import fr.ynov.catalogue.dto.ProduitRequest;
+import fr.ynov.catalogue.dto.ProduitResponse;
+import fr.ynov.catalogue.dto.ProduitSearchRequest;
+import fr.ynov.catalogue.dto.StatistiquesResponse;
+import fr.ynov.catalogue.dto.StockDecrementRequest;
 import fr.ynov.catalogue.service.ProduitService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -15,13 +21,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.util.HashMap;
+import java.net.URI;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/produits")
@@ -31,24 +36,25 @@ public class ProduitController {
     ProduitService service;
 
     @GetMapping
-    public Page<Produit> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
+    public PageResponse<ProduitResponse> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return service.tous(pageable);
     }
 
     @GetMapping("/{id}")
-    public Produit getById(@PathVariable Long id) {
+    public ProduitResponse getById(@PathVariable Long id) {
         return service.trouver(id);
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Produit create(@RequestBody Produit produit) {
-        return service.creer(produit);
+    public ResponseEntity<ProduitResponse> create(@Valid @RequestBody ProduitRequest request) {
+        ProduitResponse cree = service.creer(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(cree.id()).toUri();
+        return ResponseEntity.created(location).body(cree);
     }
 
     @PutMapping("/{id}")
-    public Produit update(@PathVariable Long id, @RequestBody Produit produit) {
-        return service.modifier(id, produit);
+    public ProduitResponse update(@PathVariable Long id, @Valid @RequestBody ProduitRequest request) {
+        return service.modifier(id, request);
     }
 
     @DeleteMapping("/{id}")
@@ -58,22 +64,17 @@ public class ProduitController {
     }
 
     @PostMapping("/search")
-    public List<Produit> search(@RequestBody Map<String, String> criteres) {
-        return service.chercher(criteres.get("categorie"), criteres.get("motCle"));
+    public List<ProduitResponse> search(@RequestBody ProduitSearchRequest criteres) {
+        return service.chercher(criteres);
     }
 
     @PatchMapping("/{id}/stock/decrement")
-    public Produit decrementerStock(@PathVariable Long id, @RequestParam int qte) {
-        return service.decrementerStock(id, qte);
+    public ProduitResponse decrementerStock(@PathVariable Long id, @Valid @RequestBody StockDecrementRequest request) {
+        return service.decrementerStock(id, request.quantite());
     }
 
     @GetMapping("/statistiques")
-    public Map<String, Object> statistiques() {
-        List<Produit> produits = service.listerTous();
-        double valeurStock = produits.stream().mapToDouble(p -> p.getPrixUnitaire() * p.getStock()).sum();
-        Map<String, Object> resultat = new HashMap<>();
-        resultat.put("nombreProduits", produits.size());
-        resultat.put("valeurStock", valeurStock);
-        return resultat;
+    public StatistiquesResponse statistiques() {
+        return service.statistiques();
     }
 }
