@@ -1,9 +1,12 @@
 package fr.ynov.catalogue.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+
+import java.time.LocalDateTime;
 
 @Entity
 public class Produit {
@@ -14,21 +17,22 @@ public class Produit {
 
     private String nomProduit;
     private String reference;
-    private double prix_unitaire;
+    private double prixUnitaire;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private double prixAchat;
     private int stock;
     private String categorie;
-    private String dateCreation;
+    private LocalDateTime dateCreation;
     private int statutCode; // 1 = en vente, 2 = epuise, 3 = retire du catalogue
 
     public Produit() {
     }
 
-    public Produit(String nomProduit, String reference, double prix_unitaire, double prixAchat, int stock,
-                   String categorie, String dateCreation, int statutCode) {
+    public Produit(String nomProduit, String reference, double prixUnitaire, double prixAchat, int stock,
+                   String categorie, LocalDateTime dateCreation, int statutCode) {
         this.nomProduit = nomProduit;
         this.reference = reference;
-        this.prix_unitaire = prix_unitaire;
+        this.prixUnitaire = prixUnitaire;
         this.prixAchat = prixAchat;
         this.stock = stock;
         this.categorie = categorie;
@@ -60,12 +64,12 @@ public class Produit {
         this.reference = reference;
     }
 
-    public double getPrix_unitaire() {
-        return prix_unitaire;
+    public double getPrixUnitaire() {
+        return prixUnitaire;
     }
 
-    public void setPrix_unitaire(double prix_unitaire) {
-        this.prix_unitaire = prix_unitaire;
+    public void setPrixUnitaire(double prixUnitaire) {
+        this.prixUnitaire = prixUnitaire;
     }
 
     public double getPrixAchat() {
@@ -92,11 +96,11 @@ public class Produit {
         this.categorie = categorie;
     }
 
-    public String getDateCreation() {
+    public LocalDateTime getDateCreation() {
         return dateCreation;
     }
 
-    public void setDateCreation(String dateCreation) {
+    public void setDateCreation(LocalDateTime dateCreation) {
         this.dateCreation = dateCreation;
     }
 
